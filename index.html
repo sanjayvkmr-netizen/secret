@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Will You Be My Valentine?</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Arial Rounded MT Bold', Arial, sans-serif;
+}
+
+body {
+    overflow: hidden;
+    background: radial-gradient(circle at bottom, #0b1d3a, #020111 70%);
+}
+
+/* ⭐ Canvas layers */
+#stars, #shootingStars {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+}
+
+/* 💓 Card */
+.container {
+    position: absolute;
+    z-index: 2;
+    background: rgba(255,255,255,0.95);
+    padding: 40px;
+    border-radius: 20px;
+    text-align: center;
+    max-width: 600px;
+    width: 90%;
+    border: 5px solid #ff4d6d;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    animation: heartbeat 2.5s infinite;
+}
+
+@keyframes heartbeat {
+    0%,100% { transform: translate(-50%, -50%) scale(1); }
+    50% { transform: translate(-50%, -50%) scale(1.015); }
+}
+
+h1 {
+    color: #ff4d6d;
+    font-size: 2.6rem;
+}
+
+.buttons {
+    position: relative;
+    height: 140px;
+    margin-top: 40px;
+}
+
+.btn {
+    padding: 18px 40px;
+    font-size: 1.5rem;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    font-weight: bold;
+    position: absolute;
+    transition: all 0.25s ease;
+}
+
+.yes-btn {
+    background: #ff4d6d;
+    color: white;
+    left: 50%;
+    transform: translateX(-120%);
+}
+
+.no-btn {
+    background: #444;
+    color: white;
+    left: 50%;
+    transform: translateX(20%);
+}
+
+.message {
+    display: none;
+    margin-top: 40px;
+    background: #fff0f4;
+    padding: 25px;
+    border-radius: 15px;
+    font-size: 1.3rem;
+}
+
+/* 💕 Hearts */
+.heart {
+    position: fixed;
+    font-size: 20px;
+    animation: floatUp linear forwards;
+    opacity: 0.8;
+    z-index: 3;
+}
+
+@keyframes floatUp {
+    from { transform: translateY(0) scale(1); opacity: 1; }
+    to { transform: translateY(-110vh) scale(1.5); opacity: 0; }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="stars"></canvas>
+<canvas id="shootingStars"></canvas>
+
+<div class="container">
+    <h1>Will you be my Valentine? 💖</h1>
+
+    <div class="buttons">
+        <button class="btn yes-btn" id="yesBtn">YES!</button>
+        <button class="btn no-btn" id="noBtn">No</button>
+    </div>
+
+    <div class="message" id="message">
+        See you at Cafe Coffee Day for a cup of Coffee<strong>7:00 PM</strong> 💘
+    </div>
+</div>
+
+<script>
+/* 🚫 Basic inspect block */
+document.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('keydown', e => {
+    if (e.key === "F12" || (e.ctrlKey && e.shiftKey) || (e.ctrlKey && e.key === "U"))
+        e.preventDefault();
+});
+
+/* 😈 Savage NO button */
+const noBtn = document.getElementById("noBtn");
+let dodge = 0;
+const texts = ["No", "Wait 😳", "Hey!", "Why 😭", "Please?", "Think again!", "Too late 😌"];
+
+noBtn.addEventListener("mouseover", () => {
+    dodge++;
+    noBtn.style.transform =
+        `translate(${Math.random()*320-160}px, ${Math.random()*220-110}px)
+         scale(${Math.max(0.4, 1 - dodge*0.08)})`;
+    noBtn.textContent = texts[Math.min(dodge, texts.length - 1)];
+});
+
+/* 💖 YES action */
+const yesBtn = document.getElementById("yesBtn");
+const message = document.getElementById("message");
+
+yesBtn.addEventListener("click", () => {
+    message.style.display = "block";
+    noBtn.style.display = "none";
+    yesBtn.textContent = "BEST DECISION 💖";
+    for (let i = 0; i < 30; i++) burst();
+});
+
+/* 💗 Hearts */
+function burst() {
+    const h = document.createElement("div");
+    h.className = "heart";
+    h.innerHTML = "💖";
+    h.style.left = "50vw";
+    h.style.bottom = "50vh";
+    h.style.fontSize = Math.random()*25+20+"px";
+    h.style.animationDuration = Math.random()*2+2+"s";
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 3000);
+}
+
+setInterval(() => {
+    const h = document.createElement("div");
+    h.className = "heart";
+    h.innerHTML = "💗";
+    h.style.left = Math.random()*100+"vw";
+    h.style.bottom = "-30px";
+    h.style.fontSize = Math.random()*20+15+"px";
+    h.style.animationDuration = Math.random()*4+4+"s";
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 8000);
+}, 450);
+
+/* ⭐ Twinkling stars */
+const starCanvas = document.getElementById("stars");
+const starCtx = starCanvas.getContext("2d");
+let sw, sh, stars = [];
+
+function resizeStars() {
+    sw = starCanvas.width = window.innerWidth;
+    sh = starCanvas.height = window.innerHeight;
+}
+resizeStars();
+window.addEventListener("resize", resizeStars);
+
+for (let i = 0; i < 220; i++) {
+    stars.push({
+        x: Math.random()*sw,
+        y: Math.random()*sh,
+        r: Math.random()*1.5,
+        s: Math.random()*0.6+0.2
+    });
+}
+
+function drawStars() {
+    starCtx.clearRect(0,0,sw,sh);
+    starCtx.fillStyle = "white";
+    stars.forEach(star => {
+        starCtx.globalAlpha = Math.random();
+        starCtx.beginPath();
+        starCtx.arc(star.x, star.y, star.r, 0, Math.PI*2);
+        starCtx.fill();
+        star.y += star.s;
+        if (star.y > sh) star.y = 0;
+    });
+    requestAnimationFrame(drawStars);
+}
+drawStars();
+
+/* 🌠 Shooting stars */
+const shootCanvas = document.getElementById("shootingStars");
+const shootCtx = shootCanvas.getContext("2d");
+let cw, ch, meteors = [];
+
+function resizeShoot() {
+    cw = shootCanvas.width = window.innerWidth;
+    ch = shootCanvas.height = window.innerHeight;
+}
+resizeShoot();
+window.addEventListener("resize", resizeShoot);
+
+function createMeteor() {
+    meteors.push({
+        x: Math.random()*cw,
+        y: Math.random()*ch*0.5,
+        vx: Math.random()*8+6,
+        vy: Math.random()*4+4,
+        life: 0,
+        max: 60
+    });
+}
+
+setInterval(createMeteor, 2500);
+
+function drawMeteors() {
+    shootCtx.clearRect(0,0,cw,ch);
+    meteors.forEach((m, i) => {
+        shootCtx.strokeStyle = "rgba(255,255,255,0.8)";
+        shootCtx.lineWidth = 2;
+        shootCtx.beginPath();
+        shootCtx.moveTo(m.x, m.y);
+        shootCtx.lineTo(m.x - m.vx*3, m.y - m.vy*3);
+        shootCtx.stroke();
+
+        m.x += m.vx;
+        m.y += m.vy;
+        m.life++;
+
+        if (m.life > m.max) meteors.splice(i,1);
+    });
+    requestAnimationFrame(drawMeteors);
+}
+drawMeteors();
+</script>
+
+</body>
+</html>
